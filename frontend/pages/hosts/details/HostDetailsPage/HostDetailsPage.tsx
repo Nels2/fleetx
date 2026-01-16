@@ -2765,7 +2765,7 @@ const HostDetailsPage = ({
   };
 
   return (
-    <MainContent className={baseClass} pageHasBanner={!!hostDetailsBanner}>
+    <MainContent className={baseClass}>
       {renderContent}
     </MainContent>
   );

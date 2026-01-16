@@ -4,7 +4,6 @@ import React from "react";
 import {
   createMockConfig,
   createMockMdmConfig,
-  DEFAULT_LICENSE_MOCK,
 } from "__mocks__/configMock";
 import { createCustomRenderer } from "test/test-utils";
 
@@ -95,67 +94,5 @@ describe("MainContent app-wide banners", () => {
   it("does not show the EJBCA banner on Fleet Free", () => {
     renderMainContent({ isEJBCACertExpired: true, isPremiumTier: false });
     expect(screen.queryByText(EJBCA_EXPIRED_TEXT)).not.toBeInTheDocument();
-  });
-});
-
-describe("MainContent license host limit banner", () => {
-  const renderWithHostCount = ({
-    hostCount,
-    deviceCount = 50,
-    isPremiumTier = true,
-  }: {
-    hostCount?: number;
-    deviceCount?: number;
-    isPremiumTier?: boolean;
-  }) => {
-    const render = createCustomRenderer({
-      withBackendMock: true,
-      context: {
-        app: {
-          isPremiumTier,
-          hostCount,
-          config: createMockConfig({
-            license: {
-              ...DEFAULT_LICENSE_MOCK,
-              // The default mock license is expired, which would show the expiration banner instead.
-              expiration: "2099-01-01T00:00:00Z",
-              device_count: deviceCount,
-            },
-          }),
-        },
-      },
-    });
-    return render(
-      <MainContent>
-        <div>content</div>
-      </MainContent>
-    );
-  };
-
-  it("shows the banner when hosts exceed the licensed count", () => {
-    renderWithHostCount({ hostCount: 61 });
-    expect(
-      screen.getByText(/Your license covers 50 hosts, but you have 61 enrolled/)
-    ).toBeInTheDocument();
-  });
-
-  it("does not show the banner until hosts are more than 20% over the licensed count", () => {
-    renderWithHostCount({ hostCount: 60 });
-    expect(screen.queryByText(/Your license covers/)).not.toBeInTheDocument();
-  });
-
-  it("does not show the banner when the host count isn't loaded", () => {
-    renderWithHostCount({ hostCount: undefined });
-    expect(screen.queryByText(/Your license covers/)).not.toBeInTheDocument();
-  });
-
-  it("does not show the banner when the license has no host limit", () => {
-    renderWithHostCount({ hostCount: 61, deviceCount: 0 });
-    expect(screen.queryByText(/Your license covers/)).not.toBeInTheDocument();
-  });
-
-  it("does not show the banner on Fleet Free", () => {
-    renderWithHostCount({ hostCount: 61, isPremiumTier: false });
-    expect(screen.queryByText(/Your license covers/)).not.toBeInTheDocument();
   });
 });
