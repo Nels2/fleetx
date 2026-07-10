@@ -26,8 +26,7 @@ export const getTicketOrWebhookState = (
   const integrations = automationsConfig.integrations;
   const ticketEnabled =
     !!integrations?.jira?.some((j) => j.enable_failing_policies) ||
-    !!integrations?.zendesk?.some((z) => z.enable_failing_policies) ||
-    !!integrations?.freescout?.some((f) => f.enable_failing_policies);
+    !!integrations?.zendesk?.some((z) => z.enable_failing_policies);
   return ticketEnabled ? "ticket" : "disabled";
 };
 
