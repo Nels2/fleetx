@@ -27,7 +27,6 @@ const renderMainContent = ({
   const render = createCustomRenderer({
     withBackendMock: true,
     context: {
-      // Every banner but the APNs one sits inside MainContent's premium gate.
       app: {
         isPremiumTier,
         isVppExpired,
@@ -50,6 +49,11 @@ const renderMainContent = ({
 };
 
 describe("MainContent app-wide banners", () => {
+  it("shows the Microsoft Graph banner on Free when the credential is invalid", () => {
+    renderMainContent({ credentialInvalid: true, isPremiumTier: false });
+    expect(screen.getByText(GRAPH_BANNER_TEXT)).toBeInTheDocument();
+  });
+
   it("shows the Microsoft Graph banner when the credential is invalid", () => {
     renderMainContent({ credentialInvalid: true });
     expect(screen.getByText(GRAPH_BANNER_TEXT)).toBeInTheDocument();

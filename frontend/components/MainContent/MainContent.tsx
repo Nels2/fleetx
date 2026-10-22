@@ -11,8 +11,8 @@ import PageLoadingSpinner from "components/PageLoadingSpinner";
 import { AppContext } from "context/app";
 
 import EJBCACertRenewalMessage from "./banners/EJBCACertRenewalMessage";
-import VppRenewalMessage from "./banners/VppRenewalMessage";
 import MicrosoftGraphCredentialInvalidMessage from "./banners/MicrosoftGraphCredentialInvalidMessage";
+import VppRenewalMessage from "./banners/VppRenewalMessage";
 
 export interface IMainContentConfig {
   renderedBanner: boolean;
@@ -110,27 +110,23 @@ const MainContent = ({
     // the order of these checks is important. This is the priority order
     // for showing banners and only one banner is shown at a time.
     if (isApplePnsExpired || willApplePnsExpire) {
-      // APNs expiration banner will show for either premium or free tiers
-      // but all other banners are only for premium tiers
       banner = <ApplePNCertRenewalMessage expired={isApplePnsExpired} />;
-    } else if (isPremiumTier) {
-      if (isAndroidEnterpriseDeleted) {
-        banner = <AndroidEnterpriseDeletedMessage />;
-      } else if (isAppleBmExpired || willAppleBmExpire) {
-        banner = <AppleBMRenewalMessage expired={isAppleBmExpired} />;
-      } else if (needsAbmTermsRenewal) {
-        banner = <AppleBMTermsMessage />;
-      } else if (hasInvalidABMToken) {
-        banner = (
-          <AppleBMTokenInvalidMessage orgNames={invalidAbmTokenOrgNames} />
-        );
-      } else if (isVppExpired || willVppExpire) {
-        banner = <VppRenewalMessage expired={isVppExpired} />;
-      } else if (isEJBCACertExpired || willEJBCACertExpire) {
-        banner = <EJBCACertRenewalMessage expired={isEJBCACertExpired} />;
-      } else if (config?.mdm.microsoft_graph_credential_invalid) {
-        banner = <MicrosoftGraphCredentialInvalidMessage />;
-      }
+    } else if (isAndroidEnterpriseDeleted) {
+      banner = <AndroidEnterpriseDeletedMessage />;
+    } else if (isAppleBmExpired || willAppleBmExpire) {
+      banner = <AppleBMRenewalMessage expired={isAppleBmExpired} />;
+    } else if (needsAbmTermsRenewal) {
+      banner = <AppleBMTermsMessage />;
+    } else if (hasInvalidABMToken) {
+      banner = (
+        <AppleBMTokenInvalidMessage orgNames={invalidAbmTokenOrgNames} />
+      );
+    } else if (isVppExpired || willVppExpire) {
+      banner = <VppRenewalMessage expired={isVppExpired} />;
+    } else if (isPremiumTier && (isEJBCACertExpired || willEJBCACertExpire)) {
+      banner = <EJBCACertRenewalMessage expired={isEJBCACertExpired} />;
+    } else if (config?.mdm.microsoft_graph_credential_invalid) {
+      banner = <MicrosoftGraphCredentialInvalidMessage />;
     }
 
     if (banner) {
