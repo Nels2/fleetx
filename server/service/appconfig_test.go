@@ -220,8 +220,8 @@ func TestModifyAppConfigWebhookPolicyIDsRemoved(t *testing.T) {
 }
 
 // TestModifyAppConfigVulnExposureFilters covers the GitOps wiring for the
-// vulnerability-exposure chart filter defaults: the premium gate and the
-// payload validation, both of which reject the apply before persisting. The
+// vulnerability-exposure chart filter defaults: acceptance on Fleet Free and
+// payload validation before persisting. The
 // happy-path persist round-trip is covered by integration tests.
 func TestModifyAppConfigVulnExposureFilters(t *testing.T) {
 	setup := func(t *testing.T, tier string) (fleet.Service, context.Context, *mock.Store) {
@@ -243,13 +243,12 @@ func TestModifyAppConfigVulnExposureFilters(t *testing.T) {
 
 	payload := `{"features":{"vulnerability_exposure_historical_reporting":{%s}}}`
 
-	t.Run("free tier rejects the feature", func(t *testing.T) {
+	t.Run("free tier accepts valid filters in dry run", func(t *testing.T) {
 		svc, ctx, ds := setup(t, fleet.TierFree)
 		body := fmt.Sprintf(payload, `"has_known_exploit":true`)
-		_, err := svc.ModifyAppConfig(ctx, []byte(body), fleet.ApplySpecOptions{})
-		require.Error(t, err)
-		require.Contains(t, err.Error(), "vulnerability_exposure_historical_reporting")
-		require.False(t, ds.SaveAppConfigFuncInvoked, "config should not be saved when rejected")
+		_, err := svc.ModifyAppConfig(ctx, []byte(body), fleet.ApplySpecOptions{DryRun: true})
+		require.NoError(t, err)
+		require.False(t, ds.SaveAppConfigFuncInvoked, "dry run should not save config")
 	})
 
 	t.Run("premium rejects an invalid software category", func(t *testing.T) {

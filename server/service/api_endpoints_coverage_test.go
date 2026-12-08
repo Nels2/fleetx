@@ -75,6 +75,8 @@ var catalogExclusions = []catalogExclusion{
 	{method: http.MethodGet, path: "/api/v1/fleet/scripts/batch/:batch_execution_id/host-results", reason: "deprecated alias of /scripts/batch/:batch_execution_id/host_results"},
 
 	// Not in the REST API docs.
+	{path: "/api/v1/fleet/vulnerability-suppression-rules", reason: "undocumented"},
+	{path: "/api/v1/fleet/vulnerability-suppression-rules/:id", reason: "undocumented"},
 	{method: http.MethodPost, path: "/api/v1/fleet/ab_tokens", reason: "undocumented"},
 	{method: http.MethodDelete, path: "/api/v1/fleet/ab_tokens/:id", reason: "undocumented"},
 	{method: http.MethodPatch, path: "/api/v1/fleet/ab_tokens/:id/fleets", reason: "undocumented"},
